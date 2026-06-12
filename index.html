@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2Y的AI捏圖提示詞</title>
+  <style>
+    :root {
+      --bg-0: #050008;
+      --bg-1: #12001c;
+      --bg-2: #071109;
+      --purple: #b300ff;
+      --purple-2: #7a00ff;
+      --green: #39ff14;
+      --green-2: #00ff99;
+      --pink: #ff1aff;
+      --black: #07000d;
+      --white: #f4f0ff;
+      --muted: #b7a8c8;
+      --panel: rgba(13, 0, 24, 0.78);
+      --panel-2: rgba(0, 22, 10, 0.6);
+      --line: rgba(57, 255, 20, 0.35);
+      --danger: #ff3366;
+      --shadow: 0 0 22px rgba(179, 0, 255, 0.45), 0 0 42px rgba(57, 255, 20, 0.18);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--white);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(179, 0, 255, 0.26), transparent 30%),
+        radial-gradient(circle at 85% 16%, rgba(57, 255, 20, 0.18), transparent 32%),
+        radial-gradient(circle at 50% 100%, rgba(255, 26, 255, 0.15), transparent 45%),
+        linear-gradient(135deg, var(--bg-0), var(--bg-1) 48%, var(--bg-2));
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(to bottom, black, transparent 92%);
+      opacity: 0.7;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.04) 0,
+        rgba(255, 255, 255, 0.04) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      mix-blend-mode: overlay;
+      opacity: 0.25;
+    }
+
+    .wrap {
+      width: min(1320px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 52px;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      padding: 28px;
+      border: 1px solid rgba(179, 0, 255, 0.52);
+      border-radius: 28px;
+      background:
+        linear-gradient(135deg, rgba(179, 0, 255, 0.18), rgba(57, 255, 20, 0.09)),
+        rgba(4, 0, 8, 0.76);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    header::before {
+      content: "✦ 2Y ✦ GPT Image2 ✦ PROMPT MACHINE ✦";
+      position: absolute;
+      left: -10px;
+      right: -10px;
+      top: 8px;
+      color: rgba(57, 255, 20, 0.13);
+      letter-spacing: 8px;
+      font-weight: 900;
+      font-size: 13px;
+      white-space: nowrap;
+      transform: rotate(-1deg);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 66px);
+      line-height: 1;
+      letter-spacing: -1px;
+      text-shadow:
+        0 0 8px rgba(179, 0, 255, 0.9),
+        0 0 18px rgba(57, 255, 20, 0.45);
+    }
+
+    .subtitle {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 820px;
+    }
+
+    .badge {
+      justify-self: end;
+      border: 1px solid rgba(57, 255, 20, 0.65);
+      border-radius: 999px;
+      color: var(--green);
+      padding: 10px 14px;
+      font-weight: 900;
+      text-transform: uppercase;
+      box-shadow: 0 0 18px rgba(57, 255, 20, 0.28);
+      background: rgba(0, 0, 0, 0.45);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(360px, 0.88fr);
+      gap: 18px;
+      margin-top: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid rgba(57, 255, 20, 0.25);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(145deg, rgba(179, 0, 255, 0.09), rgba(57, 255, 20, 0.04)),
+        var(--panel);
+      box-shadow: 0 0 22px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+
+    .panel h2 {
+      margin: 0;
+      padding: 18px 20px;
+      font-size: 18px;
+      border-bottom: 1px solid rgba(57, 255, 20, 0.18);
+      background: linear-gradient(90deg, rgba(179, 0, 255, 0.18), rgba(57, 255, 20, 0.08));
+      color: #ffffff;
+      text-shadow: 0 0 12px rgba(179, 0, 255, 0.55);
+    }
+
+    .panel-body {
+      padding: 18px;
+    }
+
+    .formula-box {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 14px;
+      border: 1px solid rgba(179, 0, 255, 0.3);
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.32);
+    }
+
+    .formula-preview {
+      color: #dcffe3;
+      border-left: 3px solid var(--green);
+      padding: 10px 12px;
+      background: rgba(57, 255, 20, 0.08);
+      border-radius: 10px;
+      line-height: 1.65;
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    label {
+      font-size: 13px;
+      color: #e9ddff;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid rgba(179, 0, 255, 0.55);
+      background: rgba(4, 0, 8, 0.82);
+      color: var(--white);
+      border-radius: 12px;
+      padding: 11px 12px;
+      outline: none;
+      font: inherit;
+      transition: 0.18s ease;
+      min-height: 44px;
+    }
+
+    textarea {
+      min-height: 132px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(57, 255, 20, 0.11), 0 0 16px rgba(179, 0, 255, 0.22);
+    }
+
+    select option {
+      background: #13001f;
+      color: #fff;
+    }
+
+    .section-title {
+      margin: 22px 0 12px;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      text-shadow: 0 0 12px rgba(57, 255, 20, 0.4);
+    }
+
+    .section-title::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      background: var(--pink);
+      box-shadow: 0 0 12px var(--pink);
+      transform: rotate(45deg);
+    }
+
+    .hint {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      border: 1px solid rgba(57, 255, 20, 0.5);
+      color: #050008;
+      background: linear-gradient(135deg, var(--green), var(--green-2));
+      padding: 11px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      box-shadow: 0 0 18px rgba(57, 255, 20, 0.25);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.1);
+    }
+
+    button.secondary {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff;
+      border-color: rgba(255, 26, 255, 0.55);
+      box-shadow: 0 0 18px rgba(179, 0, 255, 0.25);
+    }
+
+    button.ghost {
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--white);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: none;
+    }
+
+    .output-card {
+      position: sticky;
+      top: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid rgba(57, 255, 20, 0.2);
+    }
+
+    .tab {
+      flex: 1;
+      border: 0;
+      border-right: 1px solid rgba(57, 255, 20, 0.18);
+      border-radius: 0;
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--muted);
+      box-shadow: none;
+      padding: 14px 10px;
+    }
+
+    .tab.active {
+      color: #050008;
+      background: linear-gradient(135deg, var(--green), var(--green-2));
+    }
+
+    .counter {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .mini {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 12px;
+      line-height: 1.6;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .pill {
+      font-size: 12px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      color: var(--green);
+      border: 1px solid rgba(57, 255, 20, 0.28);
+      background: rgba(57, 255, 20, 0.06);
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      padding: 14px;
+      border: 1px solid rgba(255, 26, 255, 0.25);
+      border-radius: 14px;
+      background: rgba(255, 26, 255, 0.06);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(24px);
+      padding: 12px 16px;
+      background: rgba(5, 0, 8, 0.92);
+      border: 1px solid rgba(57, 255, 20, 0.55);
+      color: var(--green);
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s ease;
+      z-index: 20;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .output-card {
+        position: static;
+      }
+
+      header {
+        grid-template-columns: 1fr;
+      }
+
+      .badge {
+        justify-self: start;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .grid,
+      .grid.three {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        padding: 22px;
+      }
+
+      .panel-body {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>2Y的AI捏圖提示詞</h1>
+        <p class="subtitle">
+          適用於 GPT Image2 的 HTML 提示詞生成器。先選提示詞組合公式，再用下拉選單與人物自填欄位組合完整中文與英文提示詞。
+        </p>
+      </div>
+      <div class="badge">Horror Rock Neon Generator</div>
+    </header>
+
+    <main>
+      <section class="panel">
+        <h2>① 提示詞組合設定</h2>
+        <div class="panel-body">
+          <div class="formula-box">
+            <div class="field">
+              <label for="formula">提示詞組合公式</label>
+              <select id="formula"></select>
+            </div>
+            <div id="formulaPreview" class="formula-preview"></div>
+          </div>
+
+          <div class="section-title">人物設定：自填區</div>
+          <div class="grid three">
+            <div class="field">
+              <label for="subjectType">主體類型</label>
+              <input id="subjectType" placeholder="例：一位成年女性／兩位成年人／一位成年角色" value="一位成年人" />
+            </div>
+            <div class="field">
+              <label for="hairColor">髮色</label>
+              <input id="hairColor" placeholder="例：黑色、銀白色、粉色、深棕色" />
+            </div>
+            <div class="field">
+              <label for="hairStyle">髮型</label>
+              <input id="hairStyle" placeholder="例：長髮、短髮、微捲髮、高馬尾" />
+            </div>
+            <div class="field">
+              <label for="eyeColor">眼睛顏色</label>
+              <input id="eyeColor" placeholder="例：棕色、灰色、金色、藍色" />
+            </div>
+            <div class="field">
+              <label for="eyeShape">眼睛形狀</label>
+              <input id="eyeShape" placeholder="例：杏眼、貓眼、細長眼、圓眼" />
+            </div>
+            <div class="field">
+              <label for="faceAura">五官／氣質</label>
+              <input id="faceAura" placeholder="例：五官精緻，氣質冷淡／溫柔／搖滾" />
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:12px;">
+            <label for="customOutfit">穿著造型：自填</label>
+            <textarea id="customOutfit" placeholder="例：穿著黑色皮革外套，內搭銀色亮面上衣，搭配高腰長褲與金屬鏈條配件"></textarea>
+            <div class="hint">這裡可自由輸入完整穿搭；下方服裝、材質選單會補強風格與細節。</div>
+          </div>
+
+          <div class="section-title">下拉式選項填空</div>
+          <div class="grid">
+            <div class="field"><label>鏡頭</label><select id="lens"></select></div>
+            <div class="field"><label>光影</label><select id="lighting"></select></div>
+            <div class="field"><label>構圖</label><select id="composition"></select></div>
+            <div class="field"><label>景別</label><select id="shot"></select></div>
+            <div class="field"><label>視角</label><select id="angle"></select></div>
+            <div class="field"><label>色調</label><select id="colorTone"></select></div>
+            <div class="field"><label>氛圍</label><select id="atmosphere"></select></div>
+            <div class="field"><label>畫風</label><select id="style"></select></div>
+            <div class="field"><label>姿勢</label><select id="pose"></select></div>
+            <div class="field"><label>表情</label><select id="expression"></select></div>
+            <div class="field"><label>眼神</label><select id="gaze"></select></div>
+            <div class="field"><label>服裝補強</label><select id="outfitType"></select></div>
+            <div class="field"><label>材質</label><select id="material"></select></div>
+            <div class="field"><label>場景</label><select id="scene"></select></div>
+            <div class="field"><label>時間</label><select id="time"></select></div>
+            <div class="field"><label>天氣</label><select id="weather"></select></div>
+            <div class="field"><label>動態</label><select id="motion"></select></div>
+            <div class="field"><label>道具</label><select id="prop"></select></div>
+            <div class="field"><label>畫面比例與用途</label><select id="ratio"></select></div>
+            <div class="field"><label>品質詞</label><select id="quality"></select></div>
+            <div class="field"><label>負面提示詞分類</label><select id="negativePreset"></select></div>
+          </div>
+
+          <div class="section-title">補充自填區</div>
+          <div class="grid">
+            <div class="field">
+              <label for="foreground">前景</label>
+              <input id="foreground" placeholder="例：前景有花瓣／雨滴玻璃／煙霧並柔和虛化" />
+            </div>
+            <div class="field">
+              <label for="background">後景</label>
+              <input id="background" placeholder="例：後景是霓虹街道散景／神殿石柱／花園" />
+            </div>
+            <div class="field">
+              <label for="extraDetails">額外細節</label>
+              <input id="extraDetails" placeholder="例：紅線、符咒、金屬飾品、前景光斑" />
+            </div>
+            <div class="field">
+              <label for="customNegative">自訂負面提示詞</label>
+              <input id="customNegative" placeholder="例：no text, no logo, no bad hands" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="generateBtn">生成提示詞</button>
+            <button id="randomBtn" class="secondary">隨機選項</button>
+            <button id="resetBtn" class="ghost">清空重置</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel output-card">
+        <h2>② GPT Image2 提示詞輸出</h2>
+        <div class="tabs">
+          <button class="tab active" data-tab="zh">中文提示詞</button>
+          <button class="tab" data-tab="en">英文提示詞</button>
+          <button class="tab" data-tab="neg">負面提示詞</button>
+        </div>
+        <div class="panel-body">
+          <p class="mini">
+            建議：GPT Image2 可直接使用中文，也可以複製英文版。若要更穩定，可把中文主提示詞＋英文品質詞一起貼上。
+          </p>
+          <textarea id="output" readonly></textarea>
+          <div class="counter" id="counter">0 字</div>
+          <div class="actions">
+            <button id="copyBtn">複製目前內容</button>
+            <button id="copyAllBtn" class="secondary">複製完整三段</button>
+          </div>
+          <div class="pill-row">
+            <span class="pill">公式選擇</span>
+            <span class="pill">人物自填</span>
+            <span class="pill">下拉填空</span>
+            <span class="pill">中英輸出</span>
+            <span class="pill">負面詞分類</span>
+          </div>
+          <div class="footer-note">
+            小提醒：如果要生成海報、書封、桌布，請優先選擇「畫面比例與用途」；如果要畫全身角色，請負面詞選「全身角色設定圖版」。
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toast" class="toast">已複製</div>
+
+  <script>
+    const data = {
+      formula: [
+        {
+          label: "萬用完整公式",
+          zh: "主體｜外貌｜服裝｜材質｜姿勢｜動態｜表情｜眼神｜道具｜場景｜時間天氣｜前景後景｜景別｜構圖｜視角｜鏡頭｜光影｜色調｜氛圍｜畫風｜比例用途｜品質",
+          en: "subject | appearance | outfit | material | pose | motion | expression | gaze | prop | scene | time and weather | foreground and background | shot | composition | angle | lens | lighting | color tone | atmosphere | style | ratio and use | quality"
+        },
+        {
+          label: "人像寫真公式",
+          zh: "主體｜外貌｜服裝｜表情｜眼神｜中近景｜85mm｜柔光｜色調｜寫真風格｜品質",
+          en: "subject | appearance | outfit | expression | gaze | medium close-up | 85mm lens | soft light | color tone | portrait style | quality"
+        },
+        {
+          label: "電影劇照公式",
+          zh: "主體｜情緒姿勢｜場景｜時間天氣｜16:9｜寬銀幕構圖｜35mm｜電影光影｜低飽和色調｜電影劇照",
+          en: "subject | emotional pose | scene | time and weather | 16:9 | widescreen composition | 35mm lens | cinematic lighting | low-saturation tone | movie still"
+        },
+        {
+          label: "手機桌布公式",
+          zh: "主體｜氛圍場景｜9:16｜人物下半部｜上方留白｜無文字｜色調氛圍｜品質",
+          en: "subject | atmospheric scene | 9:16 | subject in lower half | top negative space | no text | color and atmosphere | quality"
+        },
+        {
+          label: "角色設定圖公式",
+          zh: "主體｜外貌｜服裝細節｜全身完整｜白背景｜正面視角｜50mm｜柔和棚拍光｜設定圖風格",
+          en: "subject | appearance | outfit details | full body | white background | front view | 50mm lens | soft studio light | character sheet style"
+        },
+        {
+          label: "奇幻概念藝術公式",
+          zh: "主體｜史詩場景｜大遠景｜廣角鏡頭｜對稱／引導線構圖｜體積光｜深景深｜概念藝術",
+          en: "subject | epic scene | extreme wide shot | wide angle lens | symmetry or leading lines | volumetric lighting | deep depth of field | concept art"
+        },
+        {
+          label: "商品／甜點展示公式",
+          zh: "主體物件｜材質｜細節｜乾淨盤面／背景｜中心構圖｜45度或俯視｜柔和自然光｜商業攝影",
+          en: "main object | material | details | clean plating or background | centered composition | 45-degree or overhead angle | soft natural light | commercial photography"
+        }
+      ],
+
+      lens: [
+        ["14mm超廣角鏡頭", "14mm ultra wide-angle lens"],
+        ["24mm廣角鏡頭", "24mm wide-angle lens"],
+        ["35mm電影鏡頭", "35mm cinematic lens"],
+        ["50mm標準鏡頭", "50mm standard lens"],
+        ["70mm人像鏡頭", "70mm portrait lens"],
+        ["85mm人像鏡皇", "85mm portrait lens"],
+        ["105mm特寫鏡頭", "105mm close-up lens"],
+        ["135mm長焦情緒鏡頭", "135mm telephoto emotional lens"],
+        ["200mm超長焦鏡頭", "200mm super telephoto lens"],
+        ["100mm微距鏡頭", "100mm macro lens"],
+        ["變形寬銀幕鏡頭", "anamorphic lens"],
+        ["手機鏡頭感", "smartphone camera look"]
+      ],
+
+      lighting: [
+        ["柔和自然窗光", "soft natural window light"],
+        ["低調光影", "low key lighting"],
+        ["黃昏逆光", "golden hour backlight"],
+        ["霓虹反射光", "neon reflected lighting"],
+        ["月光與柔焦光暈", "moonlight with soft glow"],
+        ["燭光與低調光", "candlelight with low key lighting"],
+        ["體積光與丁達爾光", "volumetric lighting and god rays"],
+        ["硬光與高對比陰影", "hard light with high-contrast shadows"],
+        ["舞台聚光燈", "stage spotlight"],
+        ["直打閃光燈", "direct flash photography"],
+        ["倫勃朗光", "Rembrandt lighting"],
+        ["蝴蝶光", "butterfly lighting"]
+      ],
+
+      composition: [
+        ["中心構圖", "centered composition"],
+        ["三分法構圖", "rule of thirds composition"],
+        ["對稱構圖", "symmetrical composition"],
+        ["留白構圖", "negative space composition"],
+        ["框景構圖", "frame within frame composition"],
+        ["對角線構圖", "diagonal composition"],
+        ["引導線構圖", "leading lines composition"],
+        ["電影寬銀幕構圖", "cinematic widescreen composition"],
+        ["海報主視覺構圖", "strong key visual poster composition"],
+        ["俯視平鋪構圖", "flat lay composition"],
+        ["雙人對望構圖", "two-person face-to-face composition"],
+        ["一前一後構圖", "foreground-background subject composition"]
+      ],
+
+      shot: [
+        ["大遠景", "extreme wide shot"],
+        ["遠景", "wide shot"],
+        ["全景", "full body shot"],
+        ["膝上景", "three-quarter shot"],
+        ["中景", "medium shot"],
+        ["中近景", "medium close-up shot"],
+        ["近景", "close shot"],
+        ["臉部特寫", "face close-up"],
+        ["眼睛極特寫", "extreme eye close-up"],
+        ["肩上景", "head and shoulders shot"],
+        ["手部特寫", "hand close-up"],
+        ["物件特寫", "object close-up"],
+        ["雙人中景", "two-person medium shot"]
+      ],
+
+      angle: [
+        ["平視視角", "eye-level angle"],
+        ["低角度仰視", "low angle"],
+        ["高角度俯視", "high angle"],
+        ["正面視角", "front view"],
+        ["側面視角", "side view"],
+        ["背面視角", "back view"],
+        ["四分之三視角", "three-quarter view"],
+        ["鳥瞰視角", "bird's-eye view"],
+        ["蟲視視角", "worm's-eye view"],
+        ["第一人稱視角", "first-person POV"],
+        ["過肩視角", "over-the-shoulder angle"],
+        ["鏡中視角", "mirror view"],
+        ["自拍視角", "selfie angle"],
+        ["荷蘭角視角", "Dutch angle"],
+        ["手持攝影視角", "handheld camera angle"],
+        ["跟拍視角", "tracking shot angle"]
+      ],
+
+      colorTone: [
+        ["奶油色調", "cream color tone"],
+        ["冷藍低飽和色調", "cool blue low-saturation color tone"],
+        ["粉金色調", "pink and gold color tone"],
+        ["黑金色調", "black and gold color tone"],
+        ["黑紅低飽和色調", "black and red low-saturation color tone"],
+        ["粉藍紫高飽和色調", "pink blue purple high-saturation color tone"],
+        ["白金色調", "white and gold color tone"],
+        ["灰綠低飽和色調", "gray green low-saturation color tone"],
+        ["復古膠片色調", "vintage film color tone"],
+        ["CCD數位相機色調", "CCD digital camera color tone"],
+        ["莫蘭迪低飽和色調", "Morandi low-saturation color tone"],
+        ["螢光紫與螢光綠漸層色調", "neon purple and neon green gradient color tone"]
+      ],
+
+      atmosphere: [
+        ["溫柔治癒氛圍", "gentle healing atmosphere"],
+        ["浪漫夢幻氛圍", "romantic dreamy atmosphere"],
+        ["憂鬱都市電影感氛圍", "melancholic urban cinematic atmosphere"],
+        ["暗黑華麗氛圍", "dark ornate atmosphere"],
+        ["哥德神秘氛圍", "gothic mysterious atmosphere"],
+        ["神聖史詩氛圍", "sacred epic atmosphere"],
+        ["賽博龐克氛圍", "cyberpunk atmosphere"],
+        ["恐怖詭譎氛圍", "horror eerie atmosphere"],
+        ["高級權力感氛圍", "high-end powerful atmosphere"],
+        ["甜美可愛氛圍", "sweet cute atmosphere"],
+        ["安靜孤獨氛圍", "quiet lonely atmosphere"],
+        ["搖滾叛逆氛圍", "rock rebellious atmosphere"]
+      ],
+
+      style: [
+        ["寫實攝影風格", "realistic photography style"],
+        ["韓系寫真風格", "Korean portrait photography style"],
+        ["電影劇照風格", "movie still style"],
+        ["港風寫實街拍攝影風格", "Hong Kong cinematic street photography style"],
+        ["時尚雜誌大片風格", "fashion editorial style"],
+        ["電影海報風格", "movie poster style"],
+        ["奇幻概念藝術風格", "fantasy concept art style"],
+        ["日系動漫插畫風格", "Japanese anime illustration style"],
+        ["精緻厚塗插畫風格", "refined painterly illustration style"],
+        ["古典油畫風格", "classical oil painting style"],
+        ["3D渲染風格", "high quality 3D render style"],
+        ["CCD復古快照風格", "CCD retro snapshot style"],
+        ["恐怖搖滾海報風格", "horror rock poster style"]
+      ],
+
+      pose: [
+        ["自然站姿", "natural standing pose"],
+        ["直立自然站姿", "natural upright standing pose"],
+        ["側身站姿", "side standing pose"],
+        ["手插口袋", "hands in pockets pose"],
+        ["雙臂交叉", "arms crossed pose"],
+        ["自然坐姿", "natural sitting pose"],
+        ["靠牆站姿", "leaning against a wall"],
+        ["坐在窗邊", "sitting by the window"],
+        ["回眸姿勢", "looking back over the shoulder pose"],
+        ["轉身瞬間", "caught mid-turn"],
+        ["奔跑姿勢", "running pose"],
+        ["舞蹈姿勢", "dancing pose"],
+        ["伸手向鏡頭", "reaching toward the camera"],
+        ["背影站姿", "back view standing pose"],
+        ["雙人牽手", "two people holding hands"],
+        ["雙人額頭相抵", "two people touching foreheads"]
+      ],
+
+      expression: [
+        ["自然表情", "natural expression"],
+        ["溫柔微笑", "gentle smile"],
+        ["淡淡微笑", "subtle smile"],
+        ["冷淡表情", "cold expression"],
+        ["冷笑表情", "cold smirk"],
+        ["挑釁微笑", "provocative smirk"],
+        ["憂鬱表情", "melancholic expression"],
+        ["忍住眼淚的表情", "holding back tears expression"],
+        ["害羞表情", "shy expression"],
+        ["驚訝表情", "surprised expression"],
+        ["警覺表情", "alert expression"],
+        ["神秘微笑", "mysterious smile"],
+        ["疲憊表情", "tired expression"],
+        ["詭異平靜表情", "eerily calm expression"]
+      ],
+
+      gaze: [
+        ["直視鏡頭", "direct gaze at the camera"],
+        ["柔和眼神", "soft gaze"],
+        ["疏離眼神", "distant gaze"],
+        ["銳利眼神", "sharp gaze"],
+        ["壓迫感眼神", "intimidating gaze"],
+        ["濕潤眼神", "watery eyes"],
+        ["看向遠方", "gazing into the distance"],
+        ["避開鏡頭", "gaze avoiding the camera"],
+        ["回眸眼神", "looking-back gaze"],
+        ["曖昧眼神", "flirtatious gaze"],
+        ["警覺眼神", "alert gaze"],
+        ["空洞眼神", "empty gaze"],
+        ["詭異眼神", "eerie gaze"],
+        ["明亮眼神", "bright eyes"]
+      ],
+
+      outfitType: [
+        ["日常休閒穿搭", "casual everyday outfit"],
+        ["白色襯衫穿搭", "white shirt outfit"],
+        ["黑色修身西裝", "black tailored suit"],
+        ["象牙白蕾絲長裙", "ivory white lace long dress"],
+        ["奶白色針織上衣", "cream white knit sweater"],
+        ["黑色皮革外套", "black leather jacket"],
+        ["暗黑哥德長裙", "dark gothic long dress"],
+        ["銀白色舞台服", "silver-white stage outfit"],
+        ["黑色機能戰術服", "black tactical techwear outfit"],
+        ["月白色飄逸長袍", "moon-white flowing long robe"],
+        ["Y2K亮面短版外套", "Y2K glossy cropped jacket"],
+        ["賽博龐克機能服", "cyberpunk techwear outfit"]
+      ],
+
+      material: [
+        ["棉質布料，柔軟自然", "cotton fabric, soft and natural"],
+        ["亞麻材質，天然織紋", "linen material, natural woven texture"],
+        ["針織材質，柔軟溫暖", "knit material, soft and warm"],
+        ["絲綢材質，柔滑微反光", "silk material, smooth and subtly reflective"],
+        ["緞面材質，高亮反光", "satin material, glossy reflective surface"],
+        ["細緻蕾絲材質", "delicate lace material"],
+        ["輕盈薄紗材質", "lightweight tulle fabric"],
+        ["絲絨材質，低調光澤", "velvet material, subtle sheen"],
+        ["霧面皮革材質", "matte leather material"],
+        ["亮面PVC材質", "glossy PVC material"],
+        ["銀色金屬材質", "silver metal material"],
+        ["玻璃與霓虹反射材質", "glass and neon reflective material"],
+        ["大理石材質", "marble material"],
+        ["陶瓷材質", "ceramic material"]
+      ],
+
+      scene: [
+        ["溫暖咖啡廳窗邊", "warm café by the window"],
+        ["安靜臥室窗邊", "quiet bedroom by the window"],
+        ["高級浴室鏡前", "luxury bathroom in front of a mirror"],
+        ["現代辦公室夜景", "modern office with city night view"],
+        ["雨夜城市街道", "rainy night city street"],
+        ["狹窄霓虹巷弄", "narrow neon alley"],
+        ["城市天台", "city rooftop"],
+        ["夜晚車站月台", "night train station platform"],
+        ["浪漫黃昏花園", "romantic garden at golden hour"],
+        ["幽深森林", "deep forest"],
+        ["海邊沙灘", "beach shore"],
+        ["廣闊雪地", "vast snowfield"],
+        ["巨大神殿與雲海", "giant temple and sea of clouds"],
+        ["古堡室內", "castle interior"],
+        ["魔法森林", "enchanted forest"],
+        ["空蕩昏暗走廊", "empty dim hallway"],
+        ["華麗演唱會舞台", "glamorous concert stage"],
+        ["粉色拍貼機空間", "pink photo booth space"]
+      ],
+
+      time: [
+        ["清晨", "early morning"],
+        ["日出時分", "sunrise"],
+        ["上午", "morning"],
+        ["正午", "noon"],
+        ["午後", "afternoon"],
+        ["黃昏", "golden hour"],
+        ["日落", "sunset"],
+        ["藍調時刻", "blue hour"],
+        ["夜晚", "night"],
+        ["深夜", "late night"]
+      ],
+
+      weather: [
+        ["晴朗天氣", "sunny weather"],
+        ["陰天天氣", "cloudy weather"],
+        ["多雲天氣", "partly cloudy weather"],
+        ["小雨天氣", "light rain"],
+        ["大雨天氣", "heavy rain"],
+        ["暴雨天氣", "storm rain"],
+        ["雪天天氣", "snowy weather"],
+        ["霧天天氣", "foggy weather"],
+        ["薄霧天氣", "misty weather"],
+        ["大風天氣", "windy weather"],
+        ["雷雨天氣", "thunderstorm"],
+        ["潮濕悶熱空氣", "humid sultry air"]
+      ],
+
+      motion: [
+        ["髮絲被微風吹動", "hair gently blown by the wind"],
+        ["衣襬自然飄動", "clothing hem flowing naturally"],
+        ["裙襬隨轉身旋轉", "skirt swirling with the turning motion"],
+        ["花瓣緩慢飄落", "petals slowly falling"],
+        ["雨滴落下並形成水花", "raindrops falling and splashing"],
+        ["煙霧在空氣中流動", "smoke drifting through the air"],
+        ["薄霧貼著地面流動", "mist drifting along the ground"],
+        ["發光粒子漂浮", "glowing particles floating"],
+        ["背景人群流動模糊", "moving crowd softly blurred in the background"],
+        ["車燈形成光軌", "car lights forming light trails"],
+        ["高速快門定格瞬間", "high-speed frozen motion"],
+        ["輕微動態模糊但臉部清晰", "slight motion blur while the face remains sharp"]
+      ],
+
+      prop: [
+        ["無道具", "no props"],
+        ["手中抱著花束", "holding a bouquet"],
+        ["手中拿著舊書", "holding an old book"],
+        ["手中捧著陶瓷茶杯", "holding a ceramic teacup"],
+        ["手中撐著雨傘", "holding an umbrella"],
+        ["手中拿著泛黃信件", "holding a yellowed letter"],
+        ["手中拿著戒指", "holding a ring"],
+        ["手中拿著智慧型手機", "holding a smartphone"],
+        ["桌上有甜點與咖啡", "dessert and coffee on the table"],
+        ["黃銅燭台與燭火", "brass candle holder with flickering flame"],
+        ["鏡面反射人物", "mirror reflecting the subject"],
+        ["棋盤與棋子", "chessboard or go board with pieces"],
+        ["古老鑰匙與舊鎖", "old key and rusty lock"],
+        ["面具遮住部分臉部", "mask partially covering the face"],
+        ["符咒與紅線", "talismans and red thread"],
+        ["水晶球與發光符文", "crystal ball and glowing runes"],
+        ["劍與局部盔甲", "sword and partial armor"],
+        ["麥克風", "microphone"]
+      ],
+
+      ratio: [
+        ["1:1方形頭像比例，適合社群頭像", "1:1 square profile picture ratio, suitable for profile picture"],
+        ["3:4直式人像比例，適合精緻人像寫真", "3:4 vertical portrait ratio, suitable for refined portrait"],
+        ["4:5直式社群貼文比例，適合IG貼文", "4:5 vertical social media post ratio, suitable for Instagram post"],
+        ["2:3直式海報比例，上方保留標題空間但不要生成文字", "2:3 vertical poster ratio, title space reserved at the top, but do not generate any text"],
+        ["9:16直式手機鎖屏比例，人物位於下半部，上方留白，無文字", "9:16 vertical phone lock screen ratio, subject in lower half, large top negative space, no text"],
+        ["16:9橫式電影比例，寬銀幕構圖", "16:9 horizontal cinematic ratio, widescreen composition"],
+        ["21:9超寬銀幕比例，適合史詩場景", "21:9 ultra-widescreen ratio, suitable for epic scene"],
+        ["4:3復古相片比例，適合CCD快照", "4:3 retro photo ratio, suitable for CCD snapshot"],
+        ["A4直式海報比例，保留排版空間但不要生成文字", "A4 vertical poster ratio, layout space reserved, but do not generate any text"],
+        ["角色設定圖比例，全身完整不裁切", "character design sheet ratio, full body visible, no cropping"]
+      ],
+
+      quality: [
+        ["高品質，高細節，清晰對焦，眼睛清楚，背景乾淨", "high quality, high detail, sharp focus, clear eyes, clean background"],
+        ["寫實攝影質感，真實皮膚質感，細膩光影，清晰對焦", "realistic photography quality, natural skin texture, delicate lighting, sharp focus"],
+        ["電影級質感，敘事性構圖，真實光影，電影調色，高完成度", "cinematic quality, narrative composition, realistic lighting, film color grading, highly finished"],
+        ["韓系寫真質感，乾淨柔和畫面，細膩皮膚修飾，高級柔焦感", "Korean portrait quality, clean soft visuals, delicate skin retouching, premium soft focus"],
+        ["時尚雜誌級質感，高級商業攝影，精緻造型，俐落構圖", "fashion editorial quality, high-end commercial photography, refined styling, sharp composition"],
+        ["高完成度動漫插畫，乾淨線條，細膩上色，眼睛細節精緻", "high-finish anime illustration, clean lineart, delicate coloring, refined eye details"],
+        ["專業概念藝術質感，世界觀細節豐富，場景設計完整", "professional concept art quality, rich worldbuilding details, complete environment design"],
+        ["高品質3D渲染，材質反射真實，模型細節精緻，乾淨渲染畫面", "high quality 3D render, realistic material reflections, refined model details, clean rendered image"]
+      ],
+
+      negativePreset: [
+        ["通用安全版", "low quality, worst quality, low resolution, blurry, jpeg artifacts, bad anatomy, bad hands, extra fingers, missing fingers, deformed fingers, distorted face, asymmetrical eyes, messy background, watermark, signature, text, logo"],
+        ["寫實人像版", "low quality, worst quality, blurry, out of focus, blurry eyes, blurry face, bad face, distorted face, asymmetrical eyes, cross eyes, plastic skin, waxy skin, overly smooth skin, bad anatomy, bad hands, extra fingers, missing fingers, messy background, watermark, text, logo"],
+        ["全身角色設定圖版", "low quality, worst quality, blurry, bad anatomy, bad proportions, deformed body, extra limbs, missing limbs, bad hands, extra fingers, missing fingers, cropped head, cropped body, cut off feet, cut off hands, incomplete body, out of frame, messy outfit, watermark, text, logo"],
+        ["雙人互動版", "low quality, worst quality, blurry, bad anatomy, bad hands, extra fingers, missing fingers, extra arms, extra legs, fused bodies, merged faces, duplicated face, awkward interaction, wrong hand placement, distorted limbs, messy background, watermark, text, logo"],
+        ["手持道具版", "low quality, worst quality, blurry, bad hands, extra fingers, missing fingers, fused fingers, object fused with hand, bad grip, impossible hand pose, distorted props, prop covering face, watermark, text, logo"],
+        ["手機桌布版", "low quality, worst quality, blurry, bad composition, cropped body, subject too high, no top negative space, cluttered top area, messy background, text, logo, watermark"],
+        ["電影海報版", "low quality, worst quality, blurry, bad composition, no title space, random typography, unreadable text, text, logo, watermark, distorted face, bad anatomy, bad hands, messy background"],
+        ["建築場景版", "low quality, worst quality, blurry, bad perspective, distorted architecture, warped columns, impossible geometry, crooked walls, tilted floor, distorted furniture, inconsistent scene, watermark, text, logo"],
+        ["雨夜電影版", "low quality, worst quality, blurry, out of focus, blurry face, blurry eyes, fake rain, unrealistic rain, messy rain streaks, dry ground during rain, bad water reflection, muddy colors, overexposed neon, messy background, watermark, text, logo"],
+        ["動漫插畫版", "low quality, worst quality, blurry, messy lineart, bad coloring, bad face, asymmetrical eyes, bad hands, extra fingers, missing fingers, bad anatomy, messy background, watermark, signature, text, logo"]
+      ]
+    };
+
+    const ids = [
+      "lens", "lighting", "composition", "shot", "angle", "colorTone", "atmosphere", "style",
+      "pose", "expression", "gaze", "outfitType", "material", "scene", "time", "weather",
+      "motion", "prop", "ratio", "quality", "negativePreset"
+    ];
+
+    const state = {
+      currentTab: "zh",
+      zh: "",
+      en: "",
+      neg: ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function populateSelect(id, entries) {
+      const select = $(id);
+      select.innerHTML = "";
+      entries.forEach((entry, index) => {
+        const option = document.createElement("option");
+        option.value = index;
+        option.textContent = Array.isArray(entry) ? entry[0] : entry.label;
+        select.appendChild(option);
+      });
+    }
+
+    function getPair(id) {
+      const arr = data[id];
+      const value = Number($(id).value || 0);
+      return arr[value] || arr[0];
+    }
+
+    function getFormula() {
+      return data.formula[Number($("formula").value || 0)];
+    }
+
+    function inputValue(id) {
+      return ($(id).value || "").trim();
+    }
+
+    function joinClean(parts, separator = "，") {
+      return parts
+        .map(v => (v || "").toString().trim())
+        .filter(Boolean)
+        .join(separator);
+    }
+
+    function buildAppearanceZh() {
+      const subject = inputValue("subjectType") || "一位成年人";
+      const hair = joinClean([inputValue("hairColor"), inputValue("hairStyle")], "");
+      const eye = joinClean([inputValue("eyeColor"), inputValue("eyeShape")], "");
+      const aura = inputValue("faceAura");
+      return joinClean([
+        subject,
+        hair ? `${hair}` : "",
+        eye ? `${eye}` : "",
+        aura
+      ]);
+    }
+
+    function buildAppearanceEn() {
+      const subject = inputValue("subjectType") || "a young adult subject";
+      const hair = joinClean([inputValue("hairColor"), inputValue("hairStyle")], " ");
+      const eye = joinClean([inputValue("eyeColor"), inputValue("eyeShape")], " ");
+      const aura = inputValue("faceAura");
+      return joinClean([
+        subject,
+        hair ? `${hair} hair` : "",
+        eye ? `${eye} eyes` : "",
+        aura
+      ], ", ");
+    }
+
+    function generate() {
+      const formula = getFormula();
+      const lens = getPair("lens");
+      const lighting = getPair("lighting");
+      const composition = getPair("composition");
+      const shot = getPair("shot");
+      const angle = getPair("angle");
+      const colorTone = getPair("colorTone");
+      const atmosphere = getPair("atmosphere");
+      const style = getPair("style");
+      const pose = getPair("pose");
+      const expression = getPair("expression");
+      const gaze = getPair("gaze");
+      const outfitType = getPair("outfitType");
+      const material = getPair("material");
+      const scene = getPair("scene");
+      const time = getPair("time");
+      const weather = getPair("weather");
+      const motion = getPair("motion");
+      const prop = getPair("prop");
+      const ratio = getPair("ratio");
+      const quality = getPair("quality");
+      const negative = getPair("negativePreset");
+
+      const customOutfit = inputValue("customOutfit");
+      const outfitZh = customOutfit || outfitType[0];
+      const outfitEn = customOutfit || outfitType[1];
+
+      const foreground = inputValue("foreground");
+      const background = inputValue("background");
+      const extra = inputValue("extraDetails");
+      const customNeg = inputValue("customNegative");
+
+      const propZh = prop[0] === "無道具" ? "" : prop[0];
+      const propEn = prop[1] === "no props" ? "" : prop[1];
+
+      const zhParts = [
+        `【生成器名稱】2Y的AI捏圖提示詞`,
+        `【提示詞組合公式】${formula.label}：${formula.zh}`,
+        "",
+        "【主提示詞】",
+        buildAppearanceZh(),
+        `穿著${outfitZh}`,
+        `${material[0]}`,
+        `人物${pose[0]}，${motion[0]}`,
+        `表情${expression[0]}，眼神${gaze[0]}`,
+        propZh ? `畫面中有${propZh}` : "",
+        `場景是${scene[0]}，時間是${time[0]}，天氣為${weather[0]}`,
+        foreground || "前景有氛圍元素並柔和虛化",
+        background || `後景是${scene[0]}並柔和虛化`,
+        extra ? `額外細節：${extra}` : "",
+        `${shot[0]}，${composition[0]}，${angle[0]}`,
+        `${lens[0]}，${lighting[0]}，${colorTone[0]}`,
+        `${atmosphere[0]}，${style[0]}`,
+        `${ratio[0]}`,
+        `${quality[0]}`,
+        "主體清楚突出，主體與背景分離明確，適合 GPT Image2 生成"
+      ];
+
+      const enParts = [
+        "Generator name: 2Y AI Image Prompt Generator",
+        `Prompt formula: ${formula.label}: ${formula.en}`,
+        "",
+        "Prompt:",
+        buildAppearanceEn(),
+        `wearing ${outfitEn}`,
+        `${material[1]}`,
+        `in a ${pose[1]}, ${motion[1]}`,
+        `with a ${expression[1]} and ${gaze[1]}`,
+        propEn ? `with ${propEn} in the scene` : "",
+        `set in ${scene[1]}, during ${time[1]}, with ${weather[1]}`,
+        foreground ? `foreground: ${foreground}` : "softly blurred atmospheric elements in the foreground",
+        background ? `background: ${background}` : `${scene[1]} softly blurred in the background`,
+        extra ? `extra details: ${extra}` : "",
+        `${shot[1]}, ${composition[1]}, ${angle[1]}`,
+        `${lens[1]}, ${lighting[1]}, ${colorTone[1]}`,
+        `${atmosphere[1]}, ${style[1]}`,
+        `${ratio[1]}`,
+        `${quality[1]}`,
+        "clear subject emphasis, strong subject-background separation, suitable for GPT Image2 generation"
+      ];
+
+      state.zh = zhParts.filter(Boolean).join("\n");
+      state.en = enParts.filter(Boolean).join("\n");
+      state.neg = [negative[1], customNeg].filter(Boolean).join(", ");
+      renderOutput();
+    }
+
+    function renderOutput() {
+      const output = $("output");
+      const value = state[state.currentTab] || "";
+      output.value = value;
+      $("counter").textContent = `${value.length} 字`;
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => showToast("已複製"));
+    }
+
+    function showToast(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1300);
+    }
+
+    function randomize() {
+      ids.forEach(id => {
+        const arr = data[id];
+        $(id).value = Math.floor(Math.random() * arr.length);
+      });
+      $("formula").value = Math.floor(Math.random() * data.formula.length);
+      updateFormulaPreview();
+      generate();
+    }
+
+    function resetAll() {
+      ["subjectType", "hairColor", "hairStyle", "eyeColor", "eyeShape", "faceAura", "customOutfit", "foreground", "background", "extraDetails", "customNegative"].forEach(id => {
+        $(id).value = id === "subjectType" ? "一位成年人" : "";
+      });
+      ids.forEach(id => $(id).value = 0);
+      $("formula").value = 0;
+      updateFormulaPreview();
+      generate();
+    }
+
+    function updateFormulaPreview() {
+      const formula = getFormula();
+      $("formulaPreview").innerHTML = `<strong>${formula.label}</strong><br>${formula.zh}<br><span style="color:#b7a8c8">${formula.en}</span>`;
+    }
+
+    function init() {
+      populateSelect("formula", data.formula);
+      ids.forEach(id => populateSelect(id, data[id]));
+      updateFormulaPreview();
+
+      $("formula").addEventListener("change", () => {
+        updateFormulaPreview();
+        generate();
+      });
+
+      ids.forEach(id => $(id).addEventListener("change", generate));
+      ["subjectType", "hairColor", "hairStyle", "eyeColor", "eyeShape", "faceAura", "customOutfit", "foreground", "background", "extraDetails", "customNegative"].forEach(id => {
+        $(id).addEventListener("input", generate);
+      });
+
+      document.querySelectorAll(".tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          state.currentTab = tab.dataset.tab;
+          renderOutput();
+        });
+      });
+
+      $("generateBtn").addEventListener("click", generate);
+      $("randomBtn").addEventListener("click", randomize);
+      $("resetBtn").addEventListener("click", resetAll);
+      $("copyBtn").addEventListener("click", () => copyText($("output").value));
+      $("copyAllBtn").addEventListener("click", () => {
+        copyText(`【中文提示詞】\n${state.zh}\n\n【English Prompt】\n${state.en}\n\n【Negative Prompt】\n${state.neg}`);
+      });
+
+      generate();
+    }
+
+    init();
+  </script>
+</body>
+</html>
